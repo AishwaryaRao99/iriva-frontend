@@ -1,4 +1,4 @@
-import { getCsrfToken } from "../config/csrf";
+import { getCsrfHeaders } from "../config/csrf";
 
 const API_BASE_URL = `${import.meta.env.VITE_API_URL || "http://localhost:8080/transparency-portal"}/api/v1/profile`;
 
@@ -10,8 +10,7 @@ const request = async (endpoint = "", options = {}) => {
   };
 
   if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
-    const csrfToken = await getCsrfToken();
-    headers["X-XSRF-TOKEN"] = csrfToken;
+    Object.assign(headers, await getCsrfHeaders());
   }
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {

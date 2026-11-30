@@ -4,16 +4,17 @@ const API_BASE_URL = (
 
 // Store CSRF token in memory
 let cachedCsrfToken = null;
+let cachedCsrfHeaderName = null;
 let csrfTokenPromise = null;
 
-export const getCsrfToken = async () => {
-  console.log("CSRF token requested:", cachedCsrfToken);
-  // Reuse the existing token if available
-  if (cachedCsrfToken) {
-    return cachedCsrfToken;
+const getCsrfData = async () => {
+  if (cachedCsrfToken && cachedCsrfHeaderName) {
+    return {
+      token: cachedCsrfToken,
+      headerName: cachedCsrfHeaderName,
+    };
   }
 
-  // Prevent multiple simultaneous CSRF requests
   if (csrfTokenPromise) {
     return csrfTokenPromise;
   }
@@ -26,25 +27,30 @@ export const getCsrfToken = async () => {
         mode: "cors",
       });
 
-      console.log("CSRF token response:", response);
-
       if (!response.ok) {
         throw new Error("Unable to retrieve CSRF token.");
       }
 
       const csrfData = await response.json();
 
-      console.log("CSRF token data:", csrfData);
-
       if (!csrfData?.token) {
         throw new Error("CSRF token missing from server response.");
       }
 
-      cachedCsrfToken = csrfData.token;
+      if (!csrfData?.headerName) {
+        throw new Error("CSRF header name missing from server response.");
+      }
 
-      return cachedCsrfToken;
+      cachedCsrfToken = csrfData.token;
+      cachedCsrfHeaderName = csrfData.headerName;
+
+      return {
+        token: cachedCsrfToken,
+        headerName: cachedCsrfHeaderName,
+      };
     } catch (error) {
       cachedCsrfToken = null;
+      cachedCsrfHeaderName = null;
       throw error;
     } finally {
       csrfTokenPromise = null;
@@ -54,8 +60,16 @@ export const getCsrfToken = async () => {
   return csrfTokenPromise;
 };
 
+export const getCsrfToken = async () => (await getCsrfData()).token;
+
+export const getCsrfHeaders = async () => {
+  const { token, headerName } = await getCsrfData();
+  return { [headerName]: token };
+};
+
 // Clear cached token after authentication changes
 export const clearCsrfToken = () => {
   cachedCsrfToken = null;
+  cachedCsrfHeaderName = null;
   csrfTokenPromise = null;
 };

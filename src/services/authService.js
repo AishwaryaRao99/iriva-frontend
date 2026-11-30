@@ -1,4 +1,4 @@
-import { getCsrfToken, clearCsrfToken } from "../config/csrf";
+import { getCsrfHeaders, clearCsrfToken } from "../config/csrf";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_URL || "http://localhost:8080/transparency-portal";
@@ -54,8 +54,7 @@ const sendRequest = async (endpoint, init = {}) => {
 
   // Attach CSRF token to state-changing requests
   if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
-    const csrfToken = await getCsrfToken();
-    headers["X-XSRF-TOKEN"] = csrfToken;
+    Object.assign(headers, await getCsrfHeaders());
   }
 
   const response = await fetch(`${AUTH_BASE_URL}/${endpoint}`, {

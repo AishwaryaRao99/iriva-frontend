@@ -2,7 +2,7 @@
  * Search Service
  * Handles API calls for searching and fetching product data.
  */
-import { getCsrfToken } from "../config/csrf";
+import { getCsrfHeaders } from "../config/csrf";
 const API_BASE_URL = `${import.meta.env.VITE_API_URL || "http://localhost:8080/transparency-portal"}/api/v1/productsapi`;
 const SEARCH_ENDPOINT = `${API_BASE_URL}/paginated/search`;
 const SEARCH_BRAND_ENDPOINT = `${API_BASE_URL}/paginated/search-brand`;
@@ -104,8 +104,7 @@ const fetchJson = async (endpoint, options = {}) => {
     const headers = { ...options.headers };
 
     if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
-      const csrfToken = await getCsrfToken();
-      headers["X-XSRF-TOKEN"] = csrfToken;
+      Object.assign(headers, await getCsrfHeaders());
     }
 
     const response = await fetch(endpoint, {
