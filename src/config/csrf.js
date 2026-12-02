@@ -9,7 +9,6 @@ let csrfTokenPromise = null;
 
 const getCsrfData = async () => {
   if (cachedCsrfToken && cachedCsrfHeaderName) {
-    console.log("Using cached CSRF token and header name."+cachedCsrfToken+", "+cachedCsrfHeaderName);
     return {
       token: cachedCsrfToken,
       headerName: cachedCsrfHeaderName,
@@ -44,9 +43,6 @@ const getCsrfData = async () => {
 
       cachedCsrfToken = csrfData.token;
       cachedCsrfHeaderName = csrfData.headerName;
-
-      console.log("Retrieved new CSRF token and header name."+cachedCsrfToken+", "+cachedCsrfHeaderName);
-
       return {
         token: cachedCsrfToken,
         headerName: cachedCsrfHeaderName,
