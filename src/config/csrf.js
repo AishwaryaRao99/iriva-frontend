@@ -1,25 +1,76 @@
 const API_BASE_URL = "http://localhost:8080/transparency-portal";
 
-export const getCsrfToken = async () => {
-  // Ensure the CSRF cookie has been issued
-  const response = await fetch(`${API_BASE_URL}/csrf`, {
-    method: "GET",
-    credentials: "include",
-    mode: "cors",
-  });
+// Store CSRF token in memory
+let cachedCsrfToken = null;
+let cachedCsrfHeaderName = null;
+let csrfTokenPromise = null;
 
-  if (!response.ok) {
-    throw new Error("Unable to retrieve CSRF token.");
+const getCsrfData = async () => {
+  if (cachedCsrfToken && cachedCsrfHeaderName) {
+    console.log("Using cached CSRF token and header name."+cachedCsrfToken+", "+cachedCsrfHeaderName);
+    return {
+      token: cachedCsrfToken,
+      headerName: cachedCsrfHeaderName,
+    };
   }
 
-  const csrfCookie = document.cookie
-    .split(";")
-    .map((item) => item.trim())
-    .find((item) => item.startsWith("XSRF-TOKEN="));
-
-  if (!csrfCookie) {
-    throw new Error("CSRF cookie not found.");
+  if (csrfTokenPromise) {
+    return csrfTokenPromise;
   }
 
-  return decodeURIComponent(csrfCookie.substring("XSRF-TOKEN=".length));
+  csrfTokenPromise = (async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/csrf`, {
+        method: "GET",
+        credentials: "include",
+        mode: "cors",
+      });
+
+      if (!response.ok) {
+        throw new Error("Unable to retrieve CSRF token.");
+      }
+
+      const csrfData = await response.json();
+
+      if (!csrfData?.token) {
+        throw new Error("CSRF token missing from server response.");
+      }
+
+      if (!csrfData?.headerName) {
+        throw new Error("CSRF header name missing from server response.");
+      }
+
+      cachedCsrfToken = csrfData.token;
+      cachedCsrfHeaderName = csrfData.headerName;
+
+      console.log("Retrieved new CSRF token and header name."+cachedCsrfToken+", "+cachedCsrfHeaderName);
+
+      return {
+        token: cachedCsrfToken,
+        headerName: cachedCsrfHeaderName,
+      };
+    } catch (error) {
+      cachedCsrfToken = null;
+      cachedCsrfHeaderName = null;
+      throw error;
+    } finally {
+      csrfTokenPromise = null;
+    }
+  })();
+
+  return csrfTokenPromise;
+};
+
+export const getCsrfToken = async () => (await getCsrfData()).token;
+
+export const getCsrfHeaders = async () => {
+  const { token, headerName } = await getCsrfData();
+  return { [headerName]: token };
+};
+
+// Clear cached token after authentication changes
+export const clearCsrfToken = () => {
+  cachedCsrfToken = null;
+  cachedCsrfHeaderName = null;
+  csrfTokenPromise = null;
 };
