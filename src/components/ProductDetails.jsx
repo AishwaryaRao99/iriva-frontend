@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { getProductReviews, getReviewTags } from "../services/searchService";
 import { addReview, deleteReview, getSavedProductStatus, removeSavedProduct, saveProduct, updateReview } from "../services/profileService";
 
+const MAX_REVIEW_TAGS = 5;
+
 const statusStyles = {
   Safe: "border-green-200 bg-green-50 text-green-900",
   Caution: "border-yellow-200 bg-yellow-50 text-yellow-900",
@@ -95,6 +97,16 @@ export default function ProductDetails({ product, onClose, backLabel, isAuthenti
   const [isSaved, setIsSaved] = useState(false);
   const [saveLoading, setSaveLoading] = useState(false);
   const [saveError, setSaveError] = useState("");
+
+  const handleReviewTagToggle = (tag) => {
+    setSelectedReviewTags((currentTags) => {
+      if (currentTags.includes(tag)) {
+        return currentTags.filter((currentTag) => currentTag !== tag);
+      }
+      if (currentTags.length >= MAX_REVIEW_TAGS) return currentTags;
+      return [...currentTags, tag];
+    });
+  };
 
   useEffect(() => {
     let isCurrent = true;
@@ -205,7 +217,7 @@ export default function ProductDetails({ product, onClose, backLabel, isAuthenti
     setEditingReviewId(review.id);
     setNewReviewRating(review.rating || 5);
     setNewReviewText(review.text || "");
-    setSelectedReviewTags(Array.isArray(review.tags) ? review.tags : []);
+    setSelectedReviewTags(Array.isArray(review.tags) ? review.tags.slice(0, MAX_REVIEW_TAGS) : []);
     setShowReviewForm(false);
     if (reviewTags.length === 0) await loadReviewTags();
   };
@@ -671,13 +683,8 @@ export default function ProductDetails({ product, onClose, backLabel, isAuthenti
                                     <input
                                       type="checkbox"
                                       checked={selectedReviewTags.includes(tag)}
-                                      onChange={() =>
-                                        setSelectedReviewTags((currentTags) =>
-                                          currentTags.includes(tag)
-                                            ? currentTags.filter((currentTag) => currentTag !== tag)
-                                            : [...currentTags, tag]
-                                        )
-                                      }
+                                      disabled={!selectedReviewTags.includes(tag) && selectedReviewTags.length >= MAX_REVIEW_TAGS}
+                                      onChange={() => handleReviewTagToggle(tag)}
                                     />
                                     {tag}
                                   </label>
@@ -750,7 +757,12 @@ export default function ProductDetails({ product, onClose, backLabel, isAuthenti
                                   <div className="flex flex-wrap gap-2">
                                     {reviewTags.map((tag) => (
                                       <label key={tag} className="inline-flex items-center gap-2 rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-700">
-                                        <input type="checkbox" checked={selectedReviewTags.includes(tag)} onChange={() => setSelectedReviewTags((currentTags) => currentTags.includes(tag) ? currentTags.filter((currentTag) => currentTag !== tag) : [...currentTags, tag])} />
+                                        <input
+                                          type="checkbox"
+                                          checked={selectedReviewTags.includes(tag)}
+                                          disabled={!selectedReviewTags.includes(tag) && selectedReviewTags.length >= MAX_REVIEW_TAGS}
+                                          onChange={() => handleReviewTagToggle(tag)}
+                                        />
                                         {tag}
                                       </label>
                                     ))}
