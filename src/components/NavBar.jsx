@@ -16,11 +16,15 @@ export default function Navbar({ onHome, categories = [], onCategorySelect, isPr
   const [searchQuery, setSearchQuery] = useState("");
   const [searchLoading, setSearchLoading] = useState(false);
   const categoriesRef = useRef(null);
+  const profileMenuRef = useRef(null);
 
   useEffect(() => {
     const handleOutsideClick = (event) => {
       if (categoriesRef.current && !categoriesRef.current.contains(event.target)) {
         setIsDropdownOpen(false);
+      }
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target)) {
+        setIsProfileMenuOpen(false);
       }
     };
 
@@ -215,7 +219,7 @@ export default function Navbar({ onHome, categories = [], onCategorySelect, isPr
       )}
 
       {/* Profile icon */}
-      <div className="relative ml-4">
+      <div ref={profileMenuRef} className="relative ml-4">
         <button
           type="button"
           onClick={() => {
