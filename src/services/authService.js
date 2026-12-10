@@ -1,6 +1,11 @@
 import { getCsrfHeaders, clearCsrfToken } from "../config/csrf";
-const AUTH_BASE_URL = `${import.meta.env.VITE_API_URL || "http://localhost:8080/transparency-portal"}/auth`;
-const GOOGLE_OAUTH_URL = `${import.meta.env.VITE_API_URL || "http://localhost:8080/transparency-portal"}/oauth2/authorization/google`;
+
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:8080/transparency-portal";
+
+const AUTH_BASE_URL = `${API_BASE_URL}/auth`;
+
+const GOOGLE_OAUTH_URL = `${API_BASE_URL}/oauth2/authorization/google`;
 
 const DEFAULT_FETCH_OPTIONS = {
   credentials: "include",
